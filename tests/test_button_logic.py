@@ -295,6 +295,20 @@ async def main():
     check("no address when cloud only",
           btn.extra_state_attributes["local_address"], None)
 
+    print("\n== Configure starts from the buttons that exist ==")
+    const_mod = sys.modules["gq.const"]
+    legacy = button_mod.selected_lock_keys(None, ["u1"])
+    check("setup without a saved choice ticks every default door",
+          legacy, [f"u1:{d}:{lk}" for d, lk, _ in const_mod.DEFAULT_LOCKS])
+    check("that is all sixteen of them", len(legacy), 16)
+    check("one panel's defaults per panel",
+          len(button_mod.selected_lock_keys(None, ["u1", "u2"])), 32)
+    saved = [{"umid": "u1", "door": 9, "lock": 2, "name": "Gate"}]
+    check("a saved choice is used as it is",
+          button_mod.selected_lock_keys(saved, ["u1"]), ["u1:9:2"])
+    check("an explicit empty choice stays empty",
+          button_mod.selected_lock_keys([], ["u1"]), [])
+
     print(f"\n{len(PASSES)} passed, {len(FAILS)} failed")
     for name in FAILS:
         print("  FAILED:", name)

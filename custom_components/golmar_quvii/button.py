@@ -26,6 +26,23 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
+def selected_lock_keys(selected: list[dict] | None, umids) -> list[str]:
+    """The "umid:door:lock" keys of the buttons async_setup_entry builds.
+
+    Configure starts from these, so saving it without touching the list keeps
+    every button there is. An entry made before the selection step has no saved
+    choice and shows the whole default set; starting it from the catalog's own
+    defaults instead would quietly delete most of its buttons on save.
+    """
+    if selected is not None:
+        return [f"{x['umid']}:{x['door']}:{x['lock']}" for x in selected]
+    return [
+        f"{umid}:{door}:{lock}"
+        for umid in umids
+        for door, lock, _label in DEFAULT_LOCKS
+    ]
+
+
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
