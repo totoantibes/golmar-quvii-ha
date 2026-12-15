@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .button import selected_lock_keys
 from .cloud import (
     QuviiAuthError,
     QuviiCloud,
@@ -268,10 +269,10 @@ class GolmarQuviiOptionsFlow(OptionsFlow):
             })
 
         self._catalog = await self._build_catalog()
-        current = [
-            f"{x['umid']}:{x['door']}:{x['lock']}"
-            for x in options.get(CONF_LOCKS, [])
-        ]
+        coordinator = self.hass.data[DOMAIN][self.config_entry.entry_id]
+        current = selected_lock_keys(
+            options.get(CONF_LOCKS), coordinator.data or {}
+        )
         schema = _selection_schema(self._catalog, current).extend(
             {
                 vol.Optional(
